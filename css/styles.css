@@ -1,0 +1,81 @@
+/* Paleta cálida de papel y tinta suave */
+:root {
+  --bg-canvas: #FDFBF7;
+  --bg-sidebar: #F6F3EC;
+  --bg-active: #ECE6DA;
+  --bg-hover: #F0EBE0;
+  --text-main: #292524;
+  --text-muted: #8A8277;
+  --border-soft: #E8E2D5;
+}
+
+html.dark {
+  --bg-canvas: #171614;
+  --bg-sidebar: #121110;
+  --bg-active: #24221F;
+  --bg-hover: #1D1B18;
+  --text-main: #E7E3DC;
+  --text-muted: #7C766E;
+  --border-soft: #262420;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.sidebar-surface {
+  background-color: var(--bg-sidebar);
+  border-color: var(--border-soft);
+}
+
+.canvas-surface {
+  background-color: var(--bg-canvas);
+}
+
+.border-soft {
+  border-color: var(--border-soft);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.entry-row:hover {
+  background-color: var(--bg-hover);
+}
+
+.entry-row.active {
+  background-color: var(--bg-active);
+}
+
+/* Scrollbar casi invisible */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(138, 130, 119, 0.2);
+  border-radius: 9999px;
+}
+
+/* Pulso sutil durante la grabación */
+@keyframes pulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+.recording-dot {
+  animation: pulseDot 1.3s ease-in-out infinite;
+}

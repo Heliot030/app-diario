@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diario — Minimalista</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías editoriales: Inter y Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col md:flex-row font-sans antialiased selection:bg-amber-500/15">
+
+  <!-- MODAL DISCRETO DE CONFIRMACIÓN -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-xs rounded-2xl border border-soft p-6 shadow-lg" style="background-color: var(--bg-sidebar);">
+      <p id="confirmModalTitle" class="font-serif text-base font-medium mb-1">¿Eliminar esta página?</p>
+      <p id="confirmModalDesc" class="text-xs text-muted mb-5">Esta acción no se puede deshacer.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="rounded-xl px-3.5 py-1.5 text-xs text-muted hover:opacity-80 transition">Cancelar</button>
+        <button id="confirmDeleteBtn" class="rounded-xl bg-red-600/90 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-red-600 transition">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABECERA MÓVIL MÍNIMA -->
+  <header class="md:hidden flex items-center justify-between border-b border-soft px-5 py-3.5 sidebar-surface shrink-0">
+    <span class="font-serif text-lg font-medium tracking-tight">Diario</span>
+    <div class="flex items-center gap-3">
+      <button id="mobileToggleBtn" onclick="toggleMobileView()" class="text-xs text-muted hover:opacity-80">
+        Entradas
+      </button>
+      <button onclick="createNewEntry()" class="rounded-xl border border-soft px-3 py-1.5 text-xs font-medium">
+        + Nueva
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       1. BARRA LATERAL IZQUIERDA ESTRECHA
+       ========================================== -->
+  <aside id="sidebarPanel" class="sidebar-surface border-r border-soft flex flex-col justify-between w-full md:w-72 shrink-0 h-full overflow-hidden">
+
+    <!-- Encabezado, buscador y lista de entradas -->
+    <div class="flex flex-col flex-1 min-h-0">
+      <div class="p-6 pb-3 space-y-5 shrink-0">
+        <div class="flex items-center justify-between">
+          <h1 class="font-serif text-xl font-medium tracking-tight">Diario</h1>
+          <button
+            onclick="createNewEntry()"
+            class="rounded-xl border border-soft px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition"
+          >
+            + Nueva entrada
+          </button>
+        </div>
+
+        <!-- Buscador discreto -->
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Buscar..."
+          oninput="handleSearch(this.value)"
+          class="w-full rounded-xl border border-soft bg-transparent px-3.5 py-2 text-xs outline-none placeholder:opacity-50 focus:border-stone-400 dark:focus:border-stone-600 transition"
+        />
+      </div>
+
+      <!-- Lista de entradas -->
+      <div id="entriesList" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1"></div>
+    </div>
+
+    <!-- Pie de barra: Tema y vaciar diario -->
+    <div class="p-5 pt-3 border-t border-soft shrink-0 flex items-center justify-between gap-2">
+      <button
+        id="themeToggleBtn"
+        onclick="toggleTheme()"
+        class="text-xs text-muted hover:opacity-80 transition flex items-center gap-2 py-1"
+      >
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Modo oscuro</span>
+      </button>
+
+      <button
+        onclick="promptClearAllEntries()"
+        title="Eliminar todas las entradas"
+        class="text-xs text-muted hover:text-red-500 transition py-1"
+      >
+        Vaciar todo
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       2. LIENZO PRINCIPAL DE ESCRITURA
+       ========================================== -->
+  <main id="editorPanel" class="canvas-surface flex-1 flex flex-col h-full overflow-y-auto hidden md:flex">
+    <div id="editorContent" class="w-full max-w-[65ch] mx-auto flex-1 flex flex-col px-6 sm:px-10 py-10 sm:py-16">
+
+      <!-- Fila superior sutil: Fecha editable + 5 estados de ánimo -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <input
+          id="entryDateInput"
+          type="date"
+          onchange="updateEntryDate(this.value)"
+          class="bg-transparent text-xs text-muted outline-none cursor-pointer hover:opacity-80 transition"
+        />
+
+        <div id="moodSelector" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <!-- Campo grande de Título sin bordes -->
+      <input
+        id="entryTitleInput"
+        type="text"
+        placeholder="Título..."
+        oninput="updateEntryTitle(this.value)"
+        class="w-full bg-transparent font-serif text-3xl sm:text-4xl font-medium tracking-tight outline-none placeholder:opacity-30 mb-6"
+      />
+
+      <!-- Área de texto libre y amplia -->
+      <textarea
+        id="entryBodyInput"
+        placeholder="Escribe aquí tus pensamientos..."
+        oninput="updateEntryBody(this.value)"
+        class="w-full flex-1 bg-transparent font-serif text-base sm:text-lg leading-relaxed outline-none resize-none placeholder:opacity-30 min-h-[320px]"
+      ></textarea>
+
+      <!-- Pie sutil con estado Guardado y botón Eliminar discreto -->
+      <footer class="pt-8 mt-6 border-t border-soft flex items-center justify-between text-xs text-muted">
+        <span id="saveStatus">Guardado</span>
+
+        <button
+          onclick="promptDeleteCurrent()"
+          class="text-muted hover:text-red-500 transition-colors duration-200"
+        >
+          Eliminar entrada
+        </button>
+      </footer>
+
+    </div>
+
+    <!-- Estado vacío cuando no hay entradas -->
+    <div id="emptyEditorState" class="hidden flex-1 flex-col items-center justify-center text-center px-6 py-16">
+      <p class="font-serif text-xl mb-2">Tu diario está vacío</p>
+      <p class="text-xs text-muted mb-6 max-w-xs">Crea una primera página para empezar a escribir.</p>
+      <button
+        onclick="createNewEntry()"
+        class="rounded-xl border border-soft px-4 py-2 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition"
+      >
+        + Crear primera entrada
+      </button>
+    </div>
+  </main>
+
+  <!-- Scripts separados por responsabilidad -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
