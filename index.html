@@ -145,6 +145,27 @@
         class="w-full flex-1 bg-transparent font-serif text-base sm:text-lg leading-relaxed outline-none resize-none placeholder:opacity-30 min-h-[320px]"
       ></textarea>
 
+      <!-- Tarjeta discreta de acompañamiento emocional -->
+      <div id="wellnessBanner" class="hidden mt-6 rounded-2xl border border-soft p-4 sm:p-5 transition-all" style="background-color: var(--bg-sidebar);">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <p id="wellnessTitle" class="font-serif text-sm font-medium"></p>
+            <p id="wellnessMessage" class="text-xs text-muted leading-relaxed"></p>
+            <p id="wellnessHelpline" class="hidden pt-1 text-xs font-medium">
+              Línea de la Vida (México, 24/7 y gratuita): <a href="tel:8009112000" class="underline hover:opacity-80">800 911 2000</a>
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="dismissWellnessBanner()"
+            aria-label="Cerrar aviso"
+            class="text-xs text-muted hover:opacity-80 px-1.5 py-0.5"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
       <!-- Pie sutil con estado Guardado y botón Eliminar discreto -->
       <footer class="pt-8 mt-6 border-t border-soft flex items-center justify-between text-xs text-muted">
         <span id="saveStatus">Guardado</span>
@@ -174,6 +195,7 @@
 
   <!-- Scripts separados por responsabilidad -->
   <script src="js/storage.js"></script>
+  <script src="js/analyzer.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>

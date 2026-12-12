@@ -41,7 +41,9 @@ function renderAudioForEntry(entry) {
 
     const audioEl = document.getElementById('entryAudioElement');
     const timeLabel = document.getElementById('audioTimeLabel');
-    audioEl.src = entry.audio.dataUrl;
+    if (audioEl) {
+      audioEl.src = entry.audio.dataUrl;
+    }
     if (timeLabel && entry.audio.duration) {
       timeLabel.textContent = formatSeconds(entry.audio.duration);
     }
@@ -111,7 +113,8 @@ async function startAudioRecording() {
 
     mediaRecorder.start();
     recordingSeconds = 0;
-    document.getElementById('recordingTimer').textContent = '00:00';
+    const timerEl = document.getElementById('recordingTimer');
+    if (timerEl) timerEl.textContent = '00:00';
     document.getElementById('audioIdleBar')?.classList.add('hidden');
 
     const recBar = document.getElementById('audioRecordingBar');
@@ -120,7 +123,8 @@ async function startAudioRecording() {
 
     recordingInterval = setInterval(() => {
       recordingSeconds += 1;
-      document.getElementById('recordingTimer').textContent = formatSeconds(recordingSeconds);
+      const timer = document.getElementById('recordingTimer');
+      if (timer) timer.textContent = formatSeconds(recordingSeconds);
     }, 1000);
   } catch (err) {
     showAudioFallback('No se pudo acceder al micrófono (permiso denegado o no disponible). Puedes simular o subir un archivo.');
@@ -227,10 +231,10 @@ function toggleAudioPlayback() {
 
   if (audioEl.paused) {
     audioEl.play();
-    playBtn.textContent = '❚❚';
+    if (playBtn) playBtn.textContent = '❚❚';
   } else {
     audioEl.pause();
-    playBtn.textContent = '▶';
+    if (playBtn) playBtn.textContent = '▶';
   }
 }
 
@@ -295,20 +299,20 @@ function initAudioListeners() {
   const playBtn = document.getElementById('audioPlayBtn');
 
   audioEl?.addEventListener('loadedmetadata', () => {
-    if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+    if (isFinite(audioEl.duration) && audioEl.duration > 0 && timeLabel) {
       timeLabel.textContent = formatSeconds(audioEl.duration);
     }
   });
 
   audioEl?.addEventListener('timeupdate', () => {
     if (isFinite(audioEl.duration) && audioEl.duration > 0) {
-      slider.value = String((audioEl.currentTime / audioEl.duration) * 100);
-      timeLabel.textContent = formatSeconds(audioEl.currentTime);
+      if (slider) slider.value = String((audioEl.currentTime / audioEl.duration) * 100);
+      if (timeLabel) timeLabel.textContent = formatSeconds(audioEl.currentTime);
     }
   });
 
   audioEl?.addEventListener('ended', () => {
-    playBtn.textContent = '▶';
-    slider.value = '0';
+    if (playBtn) playBtn.textContent = '▶';
+    if (slider) slider.value = '0';
   });
 }

@@ -1,6 +1,8 @@
 // =========================================================
 // ACCIONES DE ENTRADAS, RENDERIZADO, TEMA Y UTILIDADES
 // =========================================================
+let analysisDebounceTimer = null;
+
 function createNewEntry() {
   const newEntry = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
@@ -9,6 +11,7 @@ function createNewEntry() {
     body: '',
     mood: 'calm',
     audio: null,
+    analysis: { score: 0, level: 'normal', categories: [], critical: false },
     updatedAt: Date.now()
   };
   state.entries.unshift(newEntry);
@@ -45,6 +48,7 @@ function updateEntryTitle(val) {
   entry.updatedAt = Date.now();
   saveToStorage(true);
   renderEntriesList();
+  scheduleWellnessEvaluation();
 }
 
 function updateEntryBody(val) {
@@ -54,6 +58,7 @@ function updateEntryBody(val) {
   entry.updatedAt = Date.now();
   saveToStorage(true);
   renderEntriesList();
+  scheduleWellnessEvaluation();
 }
 
 function updateEntryDate(val) {
@@ -73,11 +78,60 @@ function setEntryMood(mood) {
   saveToStorage(true);
   renderMoodSelector();
   renderEntriesList();
+  renderWellnessSupport();
 }
 
 function handleSearch(query) {
   state.searchQuery = query.trim().toLowerCase();
   renderEntriesList();
+}
+
+// =========================================================
+// EVALUACIÓN DE BIENESTAR EMOCIONAL
+// =========================================================
+function scheduleWellnessEvaluation() {
+  clearTimeout(analysisDebounceTimer);
+  analysisDebounceTimer = setTimeout(() => {
+    const entry = getCurrentEntry();
+    if (!entry) return;
+    entry.analysis = analyzeEntryText(entry.title, entry.body);
+    saveToStorage(false);
+    renderWellnessSupport();
+  }, 600);
+}
+
+function dismissWellnessBanner() {
+  state.wellnessDismissedForId = state.selectedId;
+  document.getElementById('wellnessBanner')?.classList.add('hidden');
+}
+
+function renderWellnessSupport() {
+  const banner = document.getElementById('wellnessBanner');
+  if (!banner) return;
+
+  const sorted = getSortedEntries();
+  const trend = evaluateEntriesTrend(sorted);
+
+  if (!trend.showSupport || (trend.type !== 'critico' && state.wellnessDismissedForId === state.selectedId)) {
+    banner.classList.add('hidden');
+    return;
+  }
+
+  const titleEl = document.getElementById('wellnessTitle');
+  const msgEl = document.getElementById('wellnessMessage');
+  const helpEl = document.getElementById('wellnessHelpline');
+
+  if (trend.type === 'critico') {
+    titleEl.textContent = 'No tienes que cargar con esto en soledad';
+    msgEl.textContent = 'Lo que estás escribiendo refleja mucho dolor en este momento. Hay personas preparadas para escucharte sin juzgarte, de forma confidencial y gratuita.';
+    helpEl?.classList.remove('hidden');
+  } else {
+    titleEl.textContent = 'Un espacio para respirar';
+    msgEl.textContent = 'En tus últimas páginas se percibe bastante cansancio o peso emocional. Escribirlo ya ayuda a soltarlo, pero si sientes que se vuelve demasiado, platicar con alguien de confianza o un profesional puede hacer la diferencia.';
+    helpEl?.classList.add('hidden');
+  }
+
+  banner.classList.remove('hidden');
 }
 
 // =========================================================
@@ -184,6 +238,9 @@ function renderEditor() {
 
   renderMoodSelector();
   renderAudioForEntry(entry);
+
+  entry.analysis = analyzeEntryText(entry.title, entry.body);
+  renderWellnessSupport();
 }
 
 // =========================================================
@@ -235,6 +292,7 @@ function promptClearAllEntries() {
       resetAudioPlayerUI();
       state.entries = [];
       state.selectedId = null;
+      state.wellnessDismissedForId = null;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
       } catch (e) {}

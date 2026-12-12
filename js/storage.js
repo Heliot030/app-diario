@@ -17,7 +17,8 @@ const state = {
   entries: [],
   selectedId: null,
   searchQuery: '',
-  theme: 'light'
+  theme: 'light',
+  wellnessDismissedForId: null
 };
 
 function getTodayISO() {
@@ -51,9 +52,10 @@ function loadInitialData() {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
         date: getTodayISO(),
         title: 'Un comienzo tranquilo',
-        body: 'Este espacio está pensado para escribir sin distracciones. Puedes cambiar la fecha, elegir un estado de ánimo o grabar y guardar una nota de voz.',
+        body: 'Este espacio está pensado para escribir sin distracciones. Puedes cambiar la fecha, elegir un estado de ánimo y plasmar lo que sientes día a día.',
         mood: 'calm',
         audio: null,
+        analysis: { score: 0, level: 'normal', categories: [], critical: false },
         updatedAt: Date.now()
       }
     ];
