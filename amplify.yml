@@ -1,10 +1,13 @@
 version: 1
 frontend:
   phases:
+    preBuild:
+      commands:
+        - echo "Verificando estructura estatica"
     build:
       commands:
         - echo "Sitio estatico listo"
   artifacts:
-    baseDirectory: /
+    baseDirectory: .
     files:
       - '**/*'
